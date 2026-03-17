@@ -564,6 +564,11 @@ get_relation_info(PlannerInfo *root, Oid relationObjectId, bool inhparent,
 	if (inhparent && relation->rd_rel->relkind == RELKIND_PARTITIONED_TABLE)
 		set_relation_partition_info(root, rel, relation);
 
+	/* DEBUG DIPLOMA: planner got relation info */
+	elog(NOTICE, "[PLANCAT] get_relation_info: %s (oid=%u) pages=%u tuples=%.0f indexes=%d",
+		 RelationGetRelationName(relation), relationObjectId,
+		 rel->pages, rel->tuples, list_length(indexinfos));
+
 	table_close(relation, NoLock);
 
 	/*

@@ -5642,6 +5642,11 @@ examine_simple_variable(PlannerInfo *root, Var *var,
 											  BoolGetDatum(rte->inh));
 		vardata->freefunc = ReleaseSysCache;
 
+		/* DEBUG DIPLOMA: pg_statistic lookup */
+		elog(NOTICE, "[SELFUNCS] examine_simple_variable: looked up pg_statistic for rel=%u att=%d -> %s",
+			 rte->relid, var->varattno,
+			 HeapTupleIsValid(vardata->statsTuple) ? "FOUND" : "NOT FOUND");
+
 		if (HeapTupleIsValid(vardata->statsTuple))
 		{
 			/*

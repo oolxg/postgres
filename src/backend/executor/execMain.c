@@ -370,6 +370,11 @@ standard_ExecutorRun(QueryDesc *queryDesc,
 					direction,
 					dest);
 
+	/* DEBUG DIPLOMA: executor done */
+	if (operation == CMD_SELECT)
+		elog(NOTICE, "[STAGE 4 - EXECUTE] Returned " UINT64_FORMAT " tuple(s)",
+			 estate->es_processed);
+
 	/*
 	 * Update es_total_processed to keep track of the number of tuples
 	 * processed across multiple ExecutorRun() calls.

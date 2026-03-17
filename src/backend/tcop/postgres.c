@@ -1063,6 +1063,10 @@ exec_simple_query(const char *query_string)
 	 */
 	parsetree_list = pg_parse_query(query_string);
 
+	/* DEBUG DIPLOMA: парсинг завершён */
+	elog(NOTICE, "[STAGE 1 - PARSE] Query: \"%s\" -> parsed into %d raw statement(s)",
+		 query_string, list_length(parsetree_list));
+
 	/* Log immediately if dictated by log_statement */
 	if (check_log_statement(parsetree_list))
 	{
@@ -1189,8 +1193,26 @@ exec_simple_query(const char *query_string)
 		querytree_list = pg_analyze_and_rewrite_fixedparams(parsetree, query_string,
 															NULL, 0, NULL);
 
+		/* DEBUG DIPLOMA: analyze + rewrite done */
+		elog(NOTICE, "[STAGE 2 - ANALYZE+REWRITE] Produced %d query tree(s)",
+			 list_length(querytree_list));
+
 		plantree_list = pg_plan_queries(querytree_list, query_string,
 										CURSOR_OPT_PARALLEL_OK, NULL);
+
+		/* DEBUG DIPLOMA: planning done */
+		{
+			ListCell *lc;
+			foreach(lc, plantree_list)
+			{
+				PlannedStmt *pstmt = lfirst_node(PlannedStmt, lc);
+				if (pstmt->commandType == CMD_SELECT)
+					elog(NOTICE, "[STAGE 3 - PLAN] Plan node tag: %d, est. rows: %.0f, total cost: %.2f",
+						 (int) nodeTag(pstmt->planTree),
+						 pstmt->planTree->plan_rows,
+						 pstmt->planTree->total_cost);
+			}
+		}
 
 		/*
 		 * Done with the snapshot used for parsing/planning.

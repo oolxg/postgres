@@ -1463,6 +1463,9 @@ SearchCatCacheInternal(CatCache *cache,
 			ct->refcount++;
 			ResourceOwnerRememberCatCacheRef(CurrentResourceOwner, &ct->tuple);
 
+		/* DEBUG DIPLOMA: catcache hit */
+		elog(NOTICE, "[CATCACHE HIT] %s", cache->cc_relname);
+
 			CACHE_elog(DEBUG2, "SearchCatCache(%s): found in bucket %d",
 					   cache->cc_relname, hashIndex);
 
@@ -1474,6 +1477,9 @@ SearchCatCacheInternal(CatCache *cache,
 		}
 		else
 		{
+			/* DEBUG DIPLOMA: catcache negative hit */
+			elog(NOTICE, "[CATCACHE NEG-HIT] %s (tuple does not exist)", cache->cc_relname);
+
 			CACHE_elog(DEBUG2, "SearchCatCache(%s): found neg entry in bucket %d",
 					   cache->cc_relname, hashIndex);
 
@@ -1484,6 +1490,9 @@ SearchCatCacheInternal(CatCache *cache,
 			return NULL;
 		}
 	}
+
+	/* DEBUG DIPLOMA: catcache miss */
+	elog(NOTICE, "[CATCACHE MISS] %s -> will read from disk", cache->cc_relname);
 
 	return SearchCatCacheMiss(cache, nkeys, hashValue, hashIndex, v1, v2, v3, v4);
 }

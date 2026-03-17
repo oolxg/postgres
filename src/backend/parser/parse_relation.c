@@ -1437,6 +1437,8 @@ parserOpenTable(ParseState *pstate, const RangeVar *relation, int lockmode)
 	Relation	rel;
 	ParseCallbackState pcbstate;
 
+	elog(NOTICE, "[parserOpenTable] relName: %s", relation->relname);
+
 	setup_parser_errposition_callback(&pcbstate, pstate, relation->location);
 	rel = table_openrv_extended(relation, lockmode, true);
 	if (rel == NULL)

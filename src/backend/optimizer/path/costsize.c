@@ -357,6 +357,11 @@ cost_seqscan(Path *path, PlannerInfo *root,
 	path->disabled_nodes = enable_seqscan ? 0 : 1;
 	path->startup_cost = startup_cost;
 	path->total_cost = startup_cost + cpu_run_cost + disk_run_cost;
+
+	/* DEBUG DIPLOMA: cost_seqscan */
+	elog(NOTICE, "[COST] SeqScan: rel=%d pages=%u tuples=%.0f | startup=%.2f total=%.2f (disk=%.2f cpu=%.2f)",
+		 baserel->relid, baserel->pages, baserel->tuples,
+		 path->startup_cost, path->total_cost, disk_run_cost, cpu_run_cost);
 }
 
 /*
@@ -828,6 +833,12 @@ cost_index(IndexPath *path, PlannerInfo *root, double loop_count,
 
 	path->path.startup_cost = startup_cost;
 	path->path.total_cost = startup_cost + run_cost;
+
+	/* DEBUG DIPLOMA: cost_index */
+	elog(NOTICE, "[COST] IndexScan: rel=%d idx_pages=%.0f tbl_pages=%.0f tuples=%.0f | selectivity=%.6f corr=%.4f fetched=%.0f | startup=%.2f total=%.2f",
+		 baserel->relid, (double)index->pages, (double)baserel->pages, baserel->tuples,
+		 indexSelectivity, indexCorrelation, tuples_fetched,
+		 path->path.startup_cost, path->path.total_cost);
 }
 
 /*
